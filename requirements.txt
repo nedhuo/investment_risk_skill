@@ -1,0 +1,1 @@
+# No runtime third-party dependencies for the scaffolded core.

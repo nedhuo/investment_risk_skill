@@ -1,0 +1,170 @@
+{
+  "data_store": {
+    "db_path": "data/investment_risk_alert.db",
+    "report_output_dir": "reports",
+    "retention_days": 365
+  },
+  "targets": [
+    {
+      "code": "SPY",
+      "name": "SPDR S&P 500 ETF Trust",
+      "asset_type": "etf",
+      "data_source": "yahoo",
+      "fallback_sources": ["csv"],
+      "csv_path": "data/spy_sample.csv"
+    }
+  ],
+  "opportunity": {
+    "event_window_factor": 0.8,
+    "driver_conflict_factor": 0.85,
+    "event_windows": [
+      {
+        "name": "FOMC",
+        "date": "2026-03-18",
+        "pre_days": 2,
+        "post_days": 1,
+        "asset_types": ["stock", "etf", "gold_proxy"]
+      }
+    ],
+    "driver_rules": {
+      "ma_cross": ["sentiment_driven", "policy_driven"],
+      "rsi": ["sentiment_driven"],
+      "valuation": ["rate_driven", "policy_driven"],
+      "nav_deviation": ["safe_haven", "supply_demand"]
+    },
+    "strategy_weights": {
+      "ma_cross": 0.4,
+      "rsi": 0.3,
+      "valuation": 0.2,
+      "nav_deviation": 0.1
+    },
+    "indicator_params": {
+      "ma_fast_window": 5,
+      "ma_slow_window": 20,
+      "rsi_period": 14,
+      "rsi_oversold": 35,
+      "rsi_overbought": 70,
+      "valuation_lookback": 30,
+      "valuation_threshold": 0.05,
+      "nav_lookback": 20,
+      "nav_threshold": 0.03
+    }
+  },
+  "risk": {
+    "thresholds": {
+      "volatility": {
+        "value": 0.3,
+        "direction": "higher_is_worse"
+      },
+      "max_drawdown": {
+        "value": 0.2,
+        "direction": "higher_is_worse"
+      },
+      "sharpe": {
+        "value": 0.5,
+        "direction": "lower_is_worse"
+      },
+      "var_95": {
+        "value": 0.03,
+        "direction": "higher_is_worse"
+      },
+      "tracking_error": {
+        "value": 0.2,
+        "direction": "higher_is_worse"
+      }
+    },
+    "signal_thresholds": {
+      "etf_premium_discount": 0.02,
+      "fund_size_shrink": 0.15,
+      "liquidity_proxy": 0.35,
+      "cross_market_divergence": 1.5
+    },
+    "risk_score_weights": {
+      "volatility": 0.25,
+      "max_drawdown": 0.25,
+      "sharpe": 0.15,
+      "var_95": 0.15,
+      "tracking_error": 0.1,
+      "etf_premium_discount": 0.1,
+      "fund_size_shrink": 0.1,
+      "liquidity_proxy": 0.1,
+      "cross_market_divergence": 0.1,
+      "bearish_signal_weight": 0.3
+    }
+  },
+  "alerts": {
+    "channels": {
+      "console": {
+        "enabled": true
+      },
+      "log_file": {
+        "enabled": true,
+        "path": "logs/alerts.log"
+      },
+      "webhook": {
+        "enabled": false,
+        "url": "",
+        "headers": {},
+        "timeout_seconds": 10
+      },
+      "telegram": {
+        "enabled": false,
+        "bot_token": "",
+        "chat_id": "",
+        "timeout_seconds": 10
+      },
+      "wecom": {
+        "enabled": false,
+        "webhook_key": "",
+        "timeout_seconds": 10
+      }
+    },
+    "retry": {
+      "max_attempts": 3,
+      "backoff_seconds": [
+        5,
+        15,
+        30
+      ]
+    }
+  },
+  "labels": {
+    "positive": {
+      "opportunity_min": 70,
+      "risk_max": 30
+    },
+    "watchlist": {
+      "opportunity_min": 50,
+      "risk_max": 50
+    },
+    "speculative": {
+      "opportunity_min": 50,
+      "risk_min": 50
+    },
+    "avoid": {
+      "opportunity_max": 50,
+      "risk_min": 50
+    }
+  },
+  "attribution": {
+    "min_attributable_samples": 5
+  },
+  "research": {
+    "sweep": {
+      "indicator_params": {
+        "ma_fast_window": [5, 8, 10],
+        "ma_slow_window": [20, 30],
+        "rsi_oversold": [30, 35],
+        "rsi_overbought": [65, 70]
+      }
+    },
+    "walk_forward": {
+      "train_bars": 40,
+      "test_bars": 15,
+      "step": 10
+    }
+  },
+  "prediction": {
+    "min_record_interval_hours": 24
+  }
+}
